@@ -1,0 +1,80 @@
+#typedef_all std.io.{File, Mode, MemBuffer} %;
+
+int main(String[] args) {
+    ctx.alloc = std.alloc.Arena.new();
+
+    var File f = File.open(args[1], Mode.READ);
+    var MemBuffer mb = MemBuffer.new();
+    var std.io.Result<usize> bytes_read = f.read_to_end(mb);
+    if (!bytes_read.ok) {
+        printlnf("Could not read file %e", bytes_read.inner.err);
+        return -1;
+    }
+
+    var usize bytes_read = bytes_read.inner.ok;
+
+    var Vec<usize> jmp_ptr = Vec<usize>.new();
+    var usize ptr = 0;
+    var byte[] data = ctx.alloc.alloc_slice<byte>(30_000, 0);
+    var int mp = 0;
+
+    while (i < bytes_read) {
+        switch bytes_read[i] {
+            case '+':
+                data[mp]++;
+                i++;
+                break;
+
+            case '-':
+                data[mp]--;
+                i++;
+                break;
+
+            case '<':
+                if (mp == 0) {
+                    mp = 29_999;
+                } else {
+                    mp--;
+                }
+                i++;
+
+                break;
+
+            case '>':
+                if (mp > 29_999) {
+                    mp = 0;
+                } else {
+                    mp++;
+                }
+                i++;
+                break;
+
+            case '.':
+                std.io.stdout.write(data[mp..=mp]);
+                i++;
+                break;
+
+            case ',':
+                std.io.stdin.read(data[mp..=mp]);
+                i++;
+                break;
+
+            case '[':
+                jmp_ptr.push(i+1);
+                break;
+
+            case ']':
+                if (data[mp] == 0) {
+                    jmp_ptr.pop();
+                } else {
+                    i = jmp_ptr[jmp_ptr.len - 1];
+                }
+
+                break;
+
+            default:
+                i++;
+                break;
+        }
+    }
+}
