@@ -22,6 +22,8 @@ pub enum TokenVariant {
 
     LeftParen,
     RightParen,
+    LeftSquare,
+    RightSquare,
     LeftBrace,
     RightBrace,
     LeftAngle,
@@ -49,9 +51,9 @@ pub enum TokenVariant {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Token {
-    file_no: usize,
-    range: RangeInclusive<usize>,
-    variant: TokenVariant,
+    pub file_index: usize,
+    pub range: RangeInclusive<usize>,
+    pub variant: TokenVariant,
 }
 
 #[derive(Debug, Clone)]
