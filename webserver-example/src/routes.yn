@@ -1,0 +1,48 @@
+// POST /auth/signup                  { username: String, password: String } -> { token: String }
+// POST /auth/login                   { username: String, password: String } -> { token: String }
+// POST /auth/logout                  -                                      -> -
+// GET  /auth/me                      -                                      -> { username: String }
+// GET  /posts?page=u32&size=u32      -                                      -> { posts: Post[] }
+// GET  /posts/mine?page=u32&size=u32 -                                      -> { posts: Post[] }
+// POST /posts                        { content: String }                    -> { post: Post }
+
+[post="/auth/signup"]
+void auth_signup(
+    [from=body] SignupRequest request
+) {}
+
+
+[post="/auth/login"]
+void auth_signin(
+    [from=body] LoginRequset request
+) {}
+
+[post="/auth/logout"]
+void auth_logout() {
+}
+
+[get="/auth/me"]
+void auth_me() {
+
+}
+
+[get="/posts"]
+void get_posts(
+    [from=query] u32 page,
+    [from=query] u32 size,
+) {
+}
+
+[get="/posts/mine"]
+void posts_mine(
+    [from=query] u32 page,
+    [from=query] u32 size,
+) {
+}
+
+[post="/posts"]
+void post_post(
+    [from=body] CreatePostRequest requset,
+) {
+
+}

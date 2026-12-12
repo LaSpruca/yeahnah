@@ -1,2 +1,3 @@
 #resolve /modules
 #at /src
+#use "serialize:generate"

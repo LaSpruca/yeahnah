@@ -1,0 +1,48 @@
+struct DbUser {
+    Uuid   id;
+    String username;
+    String password_hash;
+}
+
+struct DbPost {
+    Uuid   id;
+    Uuid   user_id;
+    String content;
+    u32    likes;
+}
+
+struct DbPostComment {
+    Uuid   id;
+    Uuid   user_id;
+    Uuid   comment_id;
+
+    String content;
+    u32    likes;
+}
+
+struct DbSessions {
+    Uuid token;
+    Uuid user_id;
+}
+
+trait Database {
+    Option<DbUser> find_user(for Self *self, id: string);
+}
+
+struct InMemDb {
+    HashMap<Uuid, DbUser>        users;
+    HashMap<Uuid, DbPost>        posts;
+    HashMap<Uuid, DbPostComment> post_comments;
+    HashMap<Uuid, DbSession>     db_sessions;
+}
+
+impl Database for PgDb {
+    Option<DbUser> find_user(for Self *self, id: string) {
+        self.users.where
+    }
+}
+
+[context:provides=Database *database]
+void with_inmem(for Context ctx) {
+    ctx.data
+}

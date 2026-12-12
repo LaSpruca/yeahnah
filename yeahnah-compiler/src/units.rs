@@ -1,59 +1,13 @@
 use std::{path::PathBuf, range::RangeInclusive};
 
 #[derive(Debug, Clone, Copy)]
-pub enum TokenVariant {
-    String,
-    Char,
-    Int,
-    Decimal,
-
-    Typedef,
-    Srtuct,
-    Union,
-    Enum,
-    Trait,
-    For,
-    While,
-    Impl,
-    In,
-    Var,
-
-    Identifier,
-
-    LeftParen,
-    RightParen,
-    LeftSquare,
-    RightSquare,
-    LeftBrace,
-    RightBrace,
-    LeftAngle,
-    RightAngle,
-
-    Fullstop,
-    Comma,
-    Astresk,
-    Ampersand,
-    Slash,
-    SemiColon,
-    Colon,
-    QuestionMark,
-    Bang,
-    Carrot,
-    Percent,
-    At,
-    Hashtag,
-    Doller,
-    Plus,
-    Minus,
-    Equal,
-    Pipe,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub struct Token {
+pub struct Token<Variant>
+where
+    Variant: std::fmt::Debug + Copy + Clone,
+{
     pub file_index: usize,
     pub range: RangeInclusive<usize>,
-    pub variant: TokenVariant,
+    pub variant: Variant,
 }
 
 #[derive(Debug, Clone)]
@@ -63,7 +17,10 @@ pub struct File {
 }
 
 #[derive(Debug, Clone)]
-pub struct Module {
+pub struct Module<TokenVariant>
+where
+    TokenVariant: std::fmt::Debug + Copy + Clone,
+{
     files: Vec<File>,
-    tokens: Vec<Token>,
+    tokens: Vec<Token<TokenVariant>>,
 }

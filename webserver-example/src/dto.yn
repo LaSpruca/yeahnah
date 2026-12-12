@@ -1,0 +1,39 @@
+[serialize]
+struct Post {
+    String username;
+    String content;
+    u32 likes;
+
+    Vector<struct {
+        String author;
+        String content;
+        u32 likes;
+    }> comments;
+}
+
+[serialize]
+struct LoginRequest {
+    String username;
+    String password;
+}
+
+[serialize]
+struct SignupRequest {
+    String username;
+    String password;
+}
+
+[serialize]
+struct LoginResponse {
+    String token;
+}
+
+[serialize]
+struct Profile {
+    String username;
+}
+
+[serialize]
+struct CreatePostRequest {
+    String content;
+}
