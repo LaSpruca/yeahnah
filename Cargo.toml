@@ -1,0 +1,3 @@
+[workspace]
+members = ["./yeahnah-compiler", "yeahnah-compiler-macros"]
+resolver = "3"

@@ -5,7 +5,7 @@
 // GET  /posts?page=u32&size=u32 -                                      -> { posts: Post[] }
 // GET  /posts/mine              -                                      -> { posts: Post[] }
 // POST /posts                   { content: String }                    -> { post: Post }
-import "uuid";
+typedef uuid.Uuid Uuid;
 
 struct DbUser {
     Uuid   id;
@@ -14,20 +14,47 @@ struct DbUser {
 }
 
 struct DbPost {
-    String username;
+    Uuid   id;
+    Uuid   user_id;
+    String content;
+    u32    likes;
+}
+
+struct DbComment {
+    Uuid   id;
+    Uuid   post_id;
+    Uuid   user_id;
+    String content;
+    String user;
+}
+
+struct Err {
+    enum ErrKind {
+        UNAUTHORIZED;
+        NOT_FOUND;
+        UNKNOWN;
+    } kind;
+
+    union {
+        struct {} unauthorized;
+        struct {} not_found;
+        struct {} unknown;
+    } value;
 }
 
 trait Database {
-
+    Result<DbUser, Err> find_user(for Self *self, String username);
+    Result<void, Err>   create_user(for Self *self, String username, String password);
 }
 
 [serialize]
 struct Post {
+    Uuid   id;
     String username;
     String content;
     u32 likes;
 
-    Vector<struct {
+    Vector<struct Comment {
         String author;
         String content;
         u32 likes;
@@ -56,6 +83,6 @@ struct Profile {
     String username;
 }
 
-Task<void> method_login([body] LoginRequest request, [inject] Database *db) {
-
+void method_login([body] LoginRequest request, [inject] Database *db) {
+    var DbUser user = db.fetch_user(request.username);
 }
