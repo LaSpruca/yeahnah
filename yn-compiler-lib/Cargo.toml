@@ -1,0 +1,7 @@
+[package]
+name = "yn-compiler-lib"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+yn-compiler-macros = { path = "../yn-compiler-macros" }

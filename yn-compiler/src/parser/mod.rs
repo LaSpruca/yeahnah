@@ -1,12 +1,8 @@
-use crate::{error::Error, units::Token};
-use yeahnah_compiler_macros::token_matcher;
-
-#[derive(Debug, Copy, Clone)]
-pub struct TokenizerState<'a> {
-    pub chars: &'a [char],
-    pub index: usize,
-    pub file_index: usize,
-}
+use crate::error::Error;
+use yn_compiler_lib::{
+    tokenizer::{Token, TokenizerState},
+    tokenizer_function,
+};
 
 fn parse_char(
     TokenizerState {
@@ -38,10 +34,20 @@ fn parse_number(
     todo!()
 }
 
-token_matcher! {
-    TokenVariant tokenize => {
+fn parse_attr(TokenizerState { chars, index, .. }: TokenizerState) -> Result<usize, Error> {
+    let mut i = index;
+    while i < chars.len() && chars[i] != '\n' {
+        i += 1;
+    }
+
+    Ok(i - index)
+}
+
+tokenizer_function! {
+    TokenVariant tokenize { err: Error } => {
         "\"".. => parse_string as String,
         "\'".. => parse_char as Char,
+        "#".. => parse_attr as ParseAttr,
         if x where
             x.is_numeric()
             || (
@@ -51,7 +57,6 @@ token_matcher! {
 
         "!"       => Bang,
         ","       => Comma,
-        "#"       => Hashtag,
         "*"       => Astresk,
         "?"       => QuestionMark,
         "$"       => Doller,
@@ -93,6 +98,7 @@ token_matcher! {
         "impl"    => Impl,
         "mut"     => Mut,
         "struct"  => Struct,
+        "switch"  => Switch,
         "typedef" => Typedef,
         "var"     => Var,
         "while"   => While,

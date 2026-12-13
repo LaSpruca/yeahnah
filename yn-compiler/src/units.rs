@@ -1,14 +1,5 @@
-use std::{path::PathBuf, range::RangeInclusive};
-
-#[derive(Debug, Clone, Copy)]
-pub struct Token<Variant>
-where
-    Variant: std::fmt::Debug + Copy + Clone,
-{
-    pub file_index: usize,
-    pub range: RangeInclusive<usize>,
-    pub variant: Variant,
-}
+use std::path::PathBuf;
+use yn_compiler_lib::tokenizer::Token;
 
 #[derive(Debug, Clone)]
 pub struct File {

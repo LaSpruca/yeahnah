@@ -62,11 +62,18 @@ name = "yeahnah-compiler"
 version = "0.1.0"
 dependencies = [
  "thiserror",
- "yeahnah-compiler-macros",
+ "yn-compiler-lib",
 ]
 
 [[package]]
-name = "yeahnah-compiler-macros"
+name = "yn-compiler-lib"
+version = "0.1.0"
+dependencies = [
+ "yn-compiler-macros",
+]
+
+[[package]]
+name = "yn-compiler-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",

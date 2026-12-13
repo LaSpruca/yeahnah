@@ -3,7 +3,8 @@ use std::collections::HashSet;
 use proc_macro2::{Span, TokenStream};
 use quote::{quote, quote_spanned};
 use syn::{
-    Block, Expr, Ident, Lit, LitChar, LitStr, Token, braced, parse::Parse, parse_macro_input,
+    Block, Error, Expr, Field, Ident, Lit, LitChar, LitStr, Token, Type, braced, parse::Parse,
+    parse_macro_input,
 };
 
 #[derive(Clone)]
@@ -50,7 +51,7 @@ impl Case {
 
                 quote! {
                     #first #guard => Ok((
-                        ::yeahnah_compiler::units::Token {
+                        ::yn_compiler_lib::tokenizer::Token {
                             file_index,
                             variant: #variant_name::#to,
                             range: (index..=index + #offset).into(),
@@ -73,7 +74,7 @@ impl Case {
                 quote! {
                     #tk => {
                         let len = #consume_fn(state)?;
-                        Ok((::yeahnah_compiler::units::Token {
+                        Ok((::yn_compiler_lib::tokenizer::Token {
                             file_index,
                             variant: #variant_name::#to,
                             range: (index..=index + len).into()
@@ -90,7 +91,7 @@ impl Case {
                 quote! {
                     #name @ _ if #if_expr => {
                         let len = #consume_fn(state)?;
-                        Ok((::yeahnah_compiler::units::Token {
+                        Ok((::yn_compiler_lib::tokenizer::Token {
                             file_index,
                             variant: #variant_name::#to,
                             range: (index..=index + len).into()
@@ -173,12 +174,35 @@ pub struct MatcherArgs {
     name: Ident,
     fn_name: Ident,
     cases: Vec<Case>,
+    error: Ident,
 }
 
 impl Parse for MatcherArgs {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
         let name = input.parse()?;
         let fn_name = input.parse()?;
+        let options_brace;
+        let mut error = None;
+        braced!(options_brace in input);
+        let options = options_brace.parse_terminated(Field::parse_named, Token![,])?;
+        for field in options.into_iter() {
+            if let Some(ident) = field.ident {
+                if ident == "err" {
+                    if let Type::Path(tp) = field.ty {
+                        error = tp.path.get_ident().cloned();
+                    } else {
+                        return Err(Error::new(
+                            options_brace.span(),
+                            "`err` field must be an identifier",
+                        ));
+                    }
+                }
+            }
+        }
+
+        let Some(error) = error else {
+            return Err(Error::new(options_brace.span(), "Missing `err` field"));
+        };
 
         input.parse::<Token![=>]>()?;
         let braced_cases;
@@ -190,6 +214,7 @@ impl Parse for MatcherArgs {
             name,
             fn_name,
             cases: cases.into_pairs().map(|pair| pair.into_value()).collect(),
+            error,
         });
     }
 }
@@ -199,6 +224,7 @@ fn generate_match(
         name,
         fn_name,
         cases,
+        error,
     }: MatcherArgs,
 ) -> TokenStream {
     let match_body = cases.iter().map(|x| x.to_tokens(&name));
@@ -220,7 +246,7 @@ fn generate_match(
             #(#variants),*
         }
 
-        fn #fn_name(state: ::yeahnah_compiler::parser::TokenizerState) -> Result<(::yeahnah_compiler::units::Token<#name>, usize), ::yeahnah_compiler::error::Error> {
+        fn #fn_name(state: ::yn_compiler_lib::tokenizer::TokenizerState) -> Result<(::yn_compiler_lib::tokenizer::Token<#name>, usize), #error> {
             let chars = state.chars;
             let index = state.index;
             let file_index = state.file_index;
